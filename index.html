@@ -573,6 +573,12 @@
       color: #22d3ee;
     }
 
+
+    /* ── Porsche section responsive ─────────────────────────────────── */
+    @media (max-width: 640px) {
+      #porsche-wrap { border-radius: 18px; }
+      #porsche-wrap h2 { font-size: clamp(1rem, 5vw, 1.6rem) !important; }
+    }
     /* ── Page entrance ── */
     @keyframes page-in {
       from { opacity: 0; transform: translateY(10px); }
@@ -666,7 +672,7 @@
 
 
     <!-- ══ PORSCHE SHOWREEL ══════════════════════════════════════════════ -->
-    <div class="fade-up mb-16" id="porsche-wrap" style="position:relative;border-radius:28px;overflow:hidden;height:520px;border:1px solid rgba(255,255,255,.07);box-shadow:0 24px 80px rgba(0,0,0,.6);">
+    <div class="fade-up mb-16" id="porsche-wrap" style="position:relative;border-radius:28px;overflow:hidden;aspect-ratio:1352/576;width:100%;border:1px solid rgba(255,255,255,.07);box-shadow:0 24px 80px rgba(0,0,0,.6);">
 
       <!-- gradient overlays -->
       <div style="position:absolute;inset:0;z-index:2;pointer-events:none;
@@ -675,7 +681,7 @@
         background:linear-gradient(to right,rgba(15,23,42,.35) 0%,transparent 18%,transparent 82%,rgba(15,23,42,.35) 100%);"></div>
 
       <!-- top-right live badge -->
-      <div style="position:absolute;top:28px;right:32px;z-index:3;pointer-events:none;">
+      <div style="position:absolute;top:clamp(12px,3%,28px);right:clamp(14px,3%,32px);z-index:3;pointer-events:none;">
         <span style="display:inline-flex;align-items:center;gap:6px;padding:5px 14px;background:rgba(15,23,42,.75);border:1px solid rgba(255,255,255,.09);border-radius:999px;font-size:9px;font-weight:600;color:rgba(148,163,184,.6);letter-spacing:.12em;text-transform:uppercase;backdrop-filter:blur(10px);">
           <span style="width:5px;height:5px;border-radius:50%;background:#ef4444;display:inline-block;box-shadow:0 0 7px #ef4444;animation:glow 2s ease-in-out infinite;"></span>
           Live Cinematic
@@ -683,14 +689,14 @@
       </div>
 
       <!-- bottom-left text -->
-      <div style="position:absolute;bottom:36px;left:40px;z-index:3;pointer-events:none;">
+      <div style="position:absolute;bottom:clamp(16px,5%,36px);left:clamp(20px,5%,40px);z-index:3;pointer-events:none;">
         <span style="display:block;font-size:9px;color:rgba(148,163,184,.45);letter-spacing:.18em;text-transform:uppercase;font-weight:600;margin-bottom:10px;">Porsche 911 · 4K Cinematic</span>
         <h2 class="text-silver" style="font-size:clamp(1.8rem,3.5vw,3rem);font-weight:800;line-height:1.05;letter-spacing:-.035em;">Built Different.</h2>
       </div>
 
-      <!-- Local video — no YouTube restriction -->
-      <video autoplay muted loop playsinline
-        style="position:absolute;top:50%;left:50%;width:130%;height:130%;transform:translate(-50%,-50%);object-fit:cover;pointer-events:none;">
+      <!-- Local video — clean, no oversizing, reduced lag -->
+      <video autoplay muted loop playsinline webkit-playsinline preload="auto"
+        style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;will-change:transform;">
         <source src="porsche.mp4" type="video/mp4">
       </video>
 
