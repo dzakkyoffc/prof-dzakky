@@ -599,6 +599,31 @@
 </head>
 
 <body class="min-h-screen">
+
+  <!-- ── Background Music ──────────────────────────────────────────── -->
+  <audio id="bgm" loop preload="auto" style="display:none;">
+    <source src="bgm.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- floating music toggle -->
+  <button id="music-btn" onclick="toggleMusic()" title="Toggle Music"
+    style="position:fixed;bottom:80px;right:24px;z-index:9999;
+      width:44px;height:44px;border-radius:50%;
+      background:rgba(15,23,42,.85);
+      border:1px solid rgba(255,255,255,.12);
+      backdrop-filter:blur(12px);
+      cursor:pointer;display:flex;align-items:center;justify-content:center;
+      transition:all .35s ease;box-shadow:0 4px 20px rgba(0,0,0,.4);"
+    onmouseover="this.style.borderColor='rgba(148,163,184,.35)';this.style.background='rgba(30,41,59,.95)'"
+    onmouseout="this.style.borderColor='rgba(255,255,255,.12)';this.style.background='rgba(15,23,42,.85)'">
+    <svg id="music-icon-on" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+    </svg>
+    <svg id="music-icon-off" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+      <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+      <line x1="2" y1="2" x2="22" y2="22" stroke="#475569"/>
+    </svg>
+  </button>
   <div class="bg-mesh"></div>
 
   <div class="site-wrap relative z-10 max-w-6xl mx-auto px-6 py-20">
@@ -663,13 +688,11 @@
         <h2 class="text-silver" style="font-size:clamp(1.8rem,3.5vw,3rem);font-weight:800;line-height:1.05;letter-spacing:-.035em;">Built Different.</h2>
       </div>
 
-      <!-- YouTube iframe with auto-fallback via JS -->
-      <iframe id="porsche-iframe"
-        src="https://www.youtube.com/embed/SvGRpiCWhCw?autoplay=1&mute=1&loop=1&playlist=SvGRpiCWhCw&controls=0&disablekb=1&modestbranding=1&showinfo=0&rel=0&iv_load_policy=3&playsinline=1&enablejsapi=1&start=4"
-        style="position:absolute;top:50%;left:50%;width:130%;height:130%;transform:translate(-50%,-50%);border:none;pointer-events:none;"
-        allow="autoplay; encrypted-media"
-        loading="lazy">
-      </iframe>
+      <!-- Local video — no YouTube restriction -->
+      <video autoplay muted loop playsinline
+        style="position:absolute;top:50%;left:50%;width:130%;height:130%;transform:translate(-50%,-50%);object-fit:cover;pointer-events:none;">
+        <source src="porsche.mp4" type="video/mp4">
+      </video>
 
     </div><!-- /porsche-showreel -->
     <!-- ══ BENTO GRID ════════════════════════════════════════════════════ -->
@@ -1377,42 +1400,37 @@
     window.addEventListener('scroll', () => {
       backTopBtn.classList.toggle('show', window.scrollY > 320);
     }, { passive: true });
-    /* ── Porsche video auto-fallback ─────────────────────────────────── */
-    (function() {
-      const IDS = [
-        'SvGRpiCWhCw',  // Porsche 911 Carrera S – Furkapass Mountain Drive 4K (Aug 2025)
-        '5bfGgpSIg0Y',  // Official Porsche 911 world premiere cinematic
-        'ucH336_vt3Q',  // 4K Cinematic Porsche 911
-        'E7pCceDrKmg',  // The Perfect Porsche Cinematic 4K
-        '4dVjzMGAviQ',  // GT3 Seize The Day 4K
-        'LxwLcO4laFI',  // GT3RS Cinematics 2024
-      ];
-      let idx = 0;
+    /* ── Background Music ────────────────────────────────────────────── */
+    let musicPlaying = false;
+    const bgm = document.getElementById('bgm');
+    const iconOn  = document.getElementById('music-icon-on');
+    const iconOff = document.getElementById('music-icon-off');
 
-      function setVideo(id) {
-        const f = document.getElementById('porsche-iframe');
-        if (!f) return;
-        f.src = 'https://www.youtube.com/embed/' + id
-          + '?autoplay=1&mute=1&loop=1&playlist=' + id
-          + '&controls=0&disablekb=1&modestbranding=1&showinfo=0'
-          + '&rel=0&iv_load_policy=3&playsinline=1&enablejsapi=1&start=4';
+    function toggleMusic() {
+      if (musicPlaying) {
+        bgm.pause();
+        iconOn.style.display  = 'none';
+        iconOff.style.display = 'block';
+      } else {
+        bgm.play().catch(() => {});
+        iconOn.style.display  = 'block';
+        iconOff.style.display = 'none';
       }
+      musicPlaying = !musicPlaying;
+    }
 
-      window.addEventListener('message', function(e) {
-        if (!e.origin.includes('youtube.com')) return;
-        try {
-          var d = JSON.parse(e.data);
-          // YT error 100 = not found, 101/150 = embed disabled
-          if (d.event === 'onError' && [100, 101, 150].includes(d.info)) {
-            if (idx < IDS.length - 1) {
-              idx++;
-              console.log('[Porsche] embed blocked, trying:', IDS[idx]);
-              setVideo(IDS[idx]);
-            }
-          }
-        } catch(err) {}
-      });
-    })();
+    /* Auto-attempt play on first user interaction */
+    document.addEventListener('click', function startBgm() {
+      if (!musicPlaying) {
+        bgm.volume = 0.35;
+        bgm.play().then(() => {
+          musicPlaying = true;
+          iconOn.style.display  = 'block';
+          iconOff.style.display = 'none';
+        }).catch(() => {});
+      }
+      document.removeEventListener('click', startBgm);
+    }, { once: true });
 
   </script>
   <!-- Back to top -->
